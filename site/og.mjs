@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { launchChromium } from '../scripts/lib/chromium.mjs';
+import { readScenes, sceneScript } from '../scripts/lib/scene-file.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '..');
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('playwright-core'); }
@@ -37,7 +38,7 @@ p{margin:26px 0 0;font:400 22px/1.4 'Instrument Sans',sans-serif;color:#d6e3f7;m
 </div>
 <div class="sheet" id="sheet"></div>
 <script src="${pathToFileURL(join(root, 'runtime/blueprint.js'))}"></script>
-<script src="${pathToFileURL(join(root, 'examples/small/cache.js'))}"></script>
+<script>${sceneScript(readScenes(join(root, 'examples/small/cache.js')))}</script>
 <script>
 window.ready = document.fonts.ready
   .then(() => Promise.all(['italic 400 40px "Instrument Serif"', '400 84px "Instrument Serif"', '400 22px "Instrument Sans"', '500 17px "IBM Plex Mono"', '500 12px "IBM Plex Mono"'].map(f => document.fonts.load(f))))

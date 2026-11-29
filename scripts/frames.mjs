@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { jsonScript } from './lib/inline.mjs';
 import { launchChromium } from './lib/chromium.mjs';
+import { readScenes, sceneScript, SceneFileError } from './lib/scene-file.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // Options take a value; the scene file can be given bare, like the other scripts, or as --src.
@@ -40,6 +41,9 @@ try { playwright = require('playwright'); } catch { try { playwright = require('
 
 const runtime = resolve(here, '../runtime/blueprint.js');
 const src = resolve(args.src);
+// Scene files are read as data and never run: the page registers the parsed scenes from JSON.
+let parsed;
+try { parsed = readScenes(src); } catch (e) { console.error(e instanceof SceneFileError ? 'ERROR ' + e.message : `cannot read ${src}: ${e.message}`); process.exit(1); }
 const out = resolve(args.out || src.replace(/\.js$/, '') + '.frames.png');
 const cols = +(args.cols || 2), width = +(args.width || 520);
 
@@ -48,7 +52,7 @@ body{margin:0;padding:16px;background:#d9dde3;font:12px ui-monospace,Menlo,monos
 #g{display:grid;grid-template-columns:repeat(${cols},${width}px);gap:14px}
 .f b{display:block;margin:0 0 4px;font-weight:600}
 </style><div id="g"></div>
-<script src="${pathToFileURL(runtime)}"></script><script src="${pathToFileURL(src)}"></script>
+<script src="${pathToFileURL(runtime)}"></script><script>${sceneScript(parsed)}</script>
 <script>
 window.__errors=[];window.addEventListener('error',e=>__errors.push(String(e.message)));
 const ids=Object.keys(BLUEPRINT.scenes),want_id=${jsonScript(args.scene || '')};

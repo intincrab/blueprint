@@ -99,7 +99,9 @@ Watch any of them at **[blueprint.intincrab.com](https://blueprint.intincrab.com
 No Claude, no install, no build step: one script tag from a CDN, and the scene written into the page as JSON. This works in docs, course pages and blogs.
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/intincrab/blueprint@v0.2.0/runtime/blueprint.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/intincrab/blueprint@v0.2.0/runtime/blueprint.js"
+        integrity="sha384-xte0KoQXZbU4PuRpWMGLVVrHQtvbG27/rxXTp8+u1lipH/9MCT7QZ+lSfvUlct8H"
+        crossorigin="anonymous" defer></script>
 
 <blueprint-scene play="view" key>
   <script type="application/json">
@@ -109,7 +111,9 @@ No Claude, no install, no build step: one script tag from a CDN, and the scene w
 </blueprint-scene>
 ```
 
-The JSON is the same scene format Claude writes (see [craft.md](references/craft.md)), with quoted keys. Pin a version (`@v0.2.0`) so a later release can't change your page.
+The JSON is the same scene format Claude writes (see [craft.md](references/craft.md)), with quoted keys. The version is pinned (`@v0.2.0`) and the `integrity` hash makes the browser refuse the file if it ever changes. You can also copy `runtime/blueprint.js` next to your page and load it from there.
+
+Scenes are data, not code. Scene files hold only `BLUEPRINT.scene('id', { … })` calls with plain values, and the scripts (`check.mjs`, `build.mjs`, `frames.mjs`, `export.mjs`) parse them without running them.
 
 Or keep scenes in their own files, which is what the skill does:
 

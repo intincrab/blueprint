@@ -9,11 +9,10 @@
 //
 // Exit code 1 when any scene has errors. Warnings are layout advice; fix them
 // unless the overlap is intended (then say so in a comment in the scene).
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import vm from 'node:vm';
+import { readScenes, SceneFileError } from './lib/scene-file.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -47,10 +46,10 @@ let failed = 0;
 // Load every file first, so a linked part can find a scene defined in another file checked with it.
 const loaded = [];
 for (const f of files) {
-  const code = readFileSync(resolve(f), 'utf8');
+  // Scene files are read as data and never run (see scripts/lib/scene-file.mjs).
   const got = {};
-  try { vm.runInNewContext(code, { BLUEPRINT: { scene: (id, spec) => (got[id] = spec) } }, { filename: f }); }
-  catch (e) { console.log(`\n${f}\n  ERROR  the file does not run: ${e.message}`); failed++; continue; }
+  try { for (const [id, spec] of readScenes(resolve(f))) got[id] = spec; }
+  catch (e) { console.log(`\n${f}\n  ERROR  ${e instanceof SceneFileError ? e.message : 'the file cannot be read: ' + e.message}`); failed++; continue; }
   if (!Object.keys(got).length) { console.log(`\n${f}\n  ERROR  the file defines no scene (call BLUEPRINT.scene('id', { … }))`); failed++; continue; }
   loaded.push([f, got]);
 }

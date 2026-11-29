@@ -14,7 +14,7 @@ Fixes go into the latest release only. Pin a version in your page (`@v0.2.0`), a
 Blueprint draws scenes that pages may take from anywhere, including JSON pasted into a CMS. Please report anything that lets a scene do more than draw itself, for example:
 
 - a scene that runs script, injects markup or styles, or loads something from another site when it's rendered by `runtime/blueprint.js`;
-- a scene or a file name that makes `scripts/build.mjs`, `export.mjs`, `frames.mjs` or `check.mjs` write outside the output path, run a command, or execute the scene's code with more than it should have;
+- a scene file or a file name that makes `scripts/build.mjs`, `export.mjs`, `frames.mjs` or `check.mjs` write outside the output path, run a command, or run any code from the scene file at all (the scripts only parse scene files as data);
 - a page made by `build.mjs` or the site that a scene can break out of.
 
 A scene that only looks wrong, or a crash with an error message, is an ordinary bug: open an issue for it.

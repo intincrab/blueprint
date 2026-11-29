@@ -32,12 +32,13 @@ body{margin:0;background:#1d4b8a}
 <div id="card"><div id="top"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7.5" fill="#fff"/><path d="M15.9 5.6 L10.6 26" fill="none" stroke="#1d4b8a" stroke-width="2.8" stroke-linecap="round"/><circle cx="18.6" cy="19.6" r="5.55" fill="none" stroke="#1d4b8a" stroke-width="2.8"/><circle cx="18.6" cy="19.6" r="1.9" fill="#ffcf4a"/></svg><b>/blueprint</b><span>A skill for Claude Code<br><em>Ask how it works. Get the drawing.</em></span></div><div id="h"></div></div>
 <div id="plain"></div>
 <script src="${pathToFileURL(join(root, 'runtime/blueprint.js'))}"></script>
-${['small', 'complex'].map(g => `<script src="${pathToFileURL(join(root, 'examples', g))}/"></script>`).join('')}
 `;
 const file = join(out, 'page.html');
 const { readdirSync } = await import('node:fs');
-const scripts = ['small', 'complex'].flatMap(g => readdirSync(join(root, 'examples', g)).filter(f => f.endsWith('.js')).map(f => pathToFileURL(join(root, 'examples', g, f)).href));
-writeFileSync(file, page.replace(/<script src="[^"]+examples[^"]*\/"><\/script>/g, '') + scripts.map(s => `<script src="${s}"></script>`).join('\n'));
+// Scene files are read as data and never run: the page registers the parsed scenes from JSON.
+const { readScenes, sceneScript } = await import('../scripts/lib/scene-file.mjs');
+const parsed = ['small', 'complex'].flatMap(g => readdirSync(join(root, 'examples', g)).filter(f => f.endsWith('.js')).flatMap(f => readScenes(join(root, 'examples', g, f))));
+writeFileSync(file, page + `<script>${sceneScript(parsed)}</script>`);
 
 const browser = await pw.chromium.launch();
 const p = await browser.newPage({ viewport: { width, height: 1000 }, deviceScaleFactor: scale });

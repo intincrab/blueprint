@@ -29,6 +29,7 @@ import { GifWriter } from './lib/gif.mjs';
 import { decodePNG } from './lib/png.mjs';
 import { openEncoder } from './lib/webcodecs.mjs';
 import { launchChromium } from './lib/chromium.mjs';
+import { readScenes, sceneScript, SceneFileError } from './lib/scene-file.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '..');
 const require = createRequire(import.meta.url);
@@ -62,6 +63,9 @@ if (opt.audio && !formats.includes('mp4')) console.warn('warn: --audio is only u
 if (opt.audio && formats.includes('mp4') && !existsSync(resolve(opt.audio))) die(`--audio: no such file ${opt.audio}`, 1);
 const src = resolve(files[0]);
 if (!existsSync(src)) die(`no such file ${files[0]}`, 1);
+// Scene files are read as data and never run: the page registers the parsed scenes from JSON.
+let parsed;
+try { parsed = readScenes(src); } catch (e) { console.error(e instanceof SceneFileError ? e.message : `cannot read ${src}: ${e.message}`); process.exit(1); }
 if (opt.encoder && !['ffmpeg', 'browser'].includes(opt.encoder)) die(`--encoder must be ffmpeg or browser (got "${opt.encoder}")`);
 if (opt.encoder && !formats.includes('mp4')) console.warn('warn: --encoder is only used for MP4; ignoring it');
 // MP4: ffmpeg when it is on PATH, otherwise WebCodecs in Chromium.
@@ -84,7 +88,7 @@ ${opt['no-font'] ? '' : '<link rel="stylesheet" href="https://fonts.googleapis.c
 <style>html,body{margin:0;background:transparent}#h{width:${width}px}.bp-svg{border-radius:0!important}</style>
 <div id="h"></div>
 <script src="${pathToFileURL(join(root, 'runtime/blueprint.js'))}"></script>
-<script src="${pathToFileURL(src)}"></script>`;
+<script>${sceneScript(parsed)}</script>`;
 const work = mkdtempSync(join(tmpdir(), 'bp-export-'));
 writeFileSync(join(work, 'page.html'), page);
 

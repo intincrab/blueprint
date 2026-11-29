@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
+import { readScenes, sceneScript, SceneFileError } from './lib/scene-file.mjs';
 import { scriptSafe, esc, httpSources } from './lib/inline.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -33,10 +33,12 @@ if (opt.paper && !['blue', 'linen'].includes(opt.paper)) fail(`--paper must be b
 
 const runtime = readFileSync(resolve(here, '../runtime/blueprint.js'), 'utf8');
 const scenes = files.map(f => {
-  const code = readFileSync(resolve(f), 'utf8'), ids = [];
-  vm.runInNewContext(code, { BLUEPRINT: { scene: (id, spec) => ids.push([id, spec, f]) } }, { filename: f });
+  // Scene files are read as data and never run; the page gets the parsed scenes as JSON.
+  let ids;
+  try { ids = readScenes(resolve(f)).map(([id, spec]) => [id, spec, f]); }
+  catch (e) { console.error(e instanceof SceneFileError ? e.message : `cannot read ${f}: ${e.message}`); process.exit(1); }
   if (!ids.length) console.warn(`warn: ${f} defines no scene`);
-  return { code, ids };
+  return { ids };
 });
 // The runtime keeps the last definition of an id, so a repeated id would show that one twice.
 const seen = new Map();
@@ -70,7 +72,7 @@ ${all.length > 1 ? `<h1>${esc(title)}</h1>` : ''}
 ${all.map(([id, s]) => `<section>${all.length > 1 ? `<h2>${esc(s.title || id)}</h2>` : ''}<blueprint-scene scene="${esc(id)}" play="${esc(play)}"${paper}${opt['no-font'] ? ' no-font' : ''} key></blueprint-scene>${sourcesOf(s)}</section>`).join('\n')}
 </main>
 <script>${scriptSafe(runtime)}</script>
-${scenes.map(s => `<script>${scriptSafe(s.code)}</script>`).join('\n')}
+${scenes.map(s => `<script>${sceneScript(s.ids)}</script>`).join('\n')}
 </body></html>`;
 
 const out = resolve(opt.out || (all.length === 1 ? `${all[0][0]}.html` : 'blueprints.html'));

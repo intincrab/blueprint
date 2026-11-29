@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync, exis
 import { createHash } from 'node:crypto';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
+import { parseScenes, sceneScript } from '../scripts/lib/scene-file.mjs';
 import { createRequire } from 'node:module';
 import { scriptSafe, jsonScript, httpSources } from '../scripts/lib/inline.mjs';
 
@@ -50,12 +50,13 @@ const ORDER = Object.keys(META);
 const scenes = [];
 for (const group of ['small', 'complex']) {
   for (const f of readdirSync(join(root, 'examples', group)).filter(f => f.endsWith('.js'))) {
-    const code = readFileSync(join(root, 'examples', group, f), 'utf8'), got = [];
-    vm.runInNewContext(code, { BLUEPRINT: { scene: (id, spec) => got.push([id, spec]) } });
+    // Scenes are parsed as data, never run; the page registers them from JSON. The source text
+    // is kept only to show and copy.
+    const code = readFileSync(join(root, 'examples', group, f), 'utf8'), got = parseScenes(code, `examples/${group}/${f}`);
     const [id, spec] = got[0], L = BP.layout(spec), tl = BP.compile(spec, L);
     const m = META[id] || [String(spec.title || id).toLowerCase(), ''];
     scenes.push({
-      id, group, file: `examples/${group}/${f}`, code, title: spec.title || id, steps: tl.steps.map(s => s.say), secs: Math.round(tl.total),
+      id, group, file: `examples/${group}/${f}`, code, scenes: got, title: spec.title || id, steps: tl.steps.map(s => s.say), secs: Math.round(tl.total),
       parts: L.order.length, lines: Object.keys(L.lines).length, paper: spec.paper || 'blue', sources: httpSources(spec.sources).length ? httpSources(spec.sources) : null,
       prompt: m[0], words: (m[1] + ' ' + spec.title).toLowerCase()
     });
@@ -65,7 +66,7 @@ const rank = id => { const i = ORDER.indexOf(id); return i < 0 ? 99 : i; };
 scenes.sort((a, b) => rank(a.id) - rank(b.id));
 const small = scenes.filter(s => s.group === 'small'), complex = scenes.filter(s => s.group === 'complex');
 const runtime = readFileSync(join(root, 'runtime/blueprint.js'), 'utf8');
-const meta = scenes.map(({ code, ...m }) => m);
+const meta = scenes.map(({ code, scenes: _, ...m }) => m);
 // The grid leads with the featured sheet; the viewer's previous/next follow the grid.
 const gridOrder = [...scenes].sort((a, b) => (b.id === 'emudhra') - (a.id === 'emudhra'));
 const sources = Object.fromEntries(scenes.map(s => [s.id, s.code]));
@@ -469,7 +470,7 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.6vw,72px);lin
 </dialog>
 
 <script>${scriptSafe(runtime)}</script>
-${scenes.map(s => `<script>${scriptSafe(s.code)}</script>`).join('\n')}
+${scenes.map(s => `<script>${sceneScript(s.scenes)}</script>`).join('\n')}
 <script>
 (function(){
 var META=${jsonScript(meta)};

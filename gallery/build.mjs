@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
+import { parseScenes, sceneScript } from '../scripts/lib/scene-file.mjs';
 import { createRequire } from 'node:module';
 import { scriptSafe } from '../scripts/lib/inline.mjs';
 
@@ -26,10 +26,10 @@ function load(group) {
   const files = readdirSync(dir).filter(f => f.endsWith('.js'));
   const rank = n => { const i = ORDER[group].indexOf(n); return i < 0 ? 99 : i; };
   return files.sort((a, b) => rank(a.slice(0, -3)) - rank(b.slice(0, -3)) || a.localeCompare(b)).map(f => {
-    const code = readFileSync(join(dir, f), 'utf8'), got = [];
-    vm.runInNewContext(code, { BLUEPRINT: { scene: (id, spec) => got.push([id, spec]) } });
+    // Scenes are parsed as data, never run; the page registers them from JSON.
+    const code = readFileSync(join(dir, f), 'utf8'), got = parseScenes(code, relative(root, join(dir, f)));
     const [id, spec] = got[0], tl = BP.compile(spec);
-    return { id, spec, code, file: relative(root, join(dir, f)), steps: tl.steps.length, secs: Math.round(tl.total), first: tl.steps[0] ? tl.steps[0].say : '' };
+    return { id, spec, scenes: got, file: relative(root, join(dir, f)), steps: tl.steps.length, secs: Math.round(tl.total), first: tl.steps[0] ? tl.steps[0].say : '' };
   });
 }
 const small = load('small'), complex = load('complex');
@@ -128,7 +128,7 @@ node scripts/build.mjs scene.js --out scene.html</pre>
   <footer>Each sheet plays once when it scrolls into view and then holds the finished drawing. Click a sheet to pause, use the arrows to step through, or the bar of dots to jump to a step. With reduced motion turned on you see the finished sheets.</footer>
 </div>
 <script>${scriptSafe(runtime)}</script>
-${[...small, ...complex].map(s => `<script>${scriptSafe(s.code)}</script>`).join('\n')}
+${[...small, ...complex].map(s => `<script>${sceneScript(s.scenes)}</script>`).join('\n')}
 `;
 
 writeFileSync(join(here, 'index.html'), `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n</head><body>\n${body}\n</body></html>\n`);

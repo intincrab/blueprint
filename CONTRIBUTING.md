@@ -76,6 +76,7 @@ Parts live in `KINDS` in `runtime/blueprint.js`. Each has a default `size`, a `d
 
 - **No dependencies and no build step.** `runtime/blueprint.js` is served as written, from a CDN or a docs folder. Keep it one file.
 - **Match the style around you.** It is plain ES5-style JavaScript (`var`, functions), so it runs anywhere without transpiling. The custom element is the one class.
+- **Scripts never run scene files.** They read them with `scripts/lib/scene-file.mjs`, which accepts only `BLUEPRINT.scene('id', { … })` with plain values, and pages get the parsed scenes as JSON. Don't load a scene file with `vm`, `import`, `eval` or a `<script src>`.
 - **Scenes are untrusted data.** Pages paste JSON scenes from anywhere. Escape every string that reaches markup with `esc()`, check every value that reaches an attribute (see `COLOR_RE`, `ID_RE`), and never `eval` anything from a scene.
 - **Keep the timeline and the lint in step.** `check.mjs` reads the runtime's own `layout()` and `compile()`. If you change where something is drawn, the lint should still measure it correctly.
 - **Existing scenes must not change** unless that is the point of the change. Say so in the pull request if they do.
