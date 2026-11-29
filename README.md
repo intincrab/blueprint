@@ -190,6 +190,8 @@ The page inlines the runtime and every scene, and lists each scene's `sources` a
 |---|---|
 | `SKILL.md` | What Claude reads first: the workflow and the style rules |
 | `CONTRIBUTING.md` | How to add a scene or a part, run the checks and send a pull request |
+| `CODE_OF_CONDUCT.md`, `SECURITY.md` | How we treat each other, and how to report a vulnerability privately |
+| `.github/` | Issue forms and the pull request template |
 | `references/craft.md` | The scene format, the part kit, line kinds, step actions, and which part suits which idea |
 | `runtime/blueprint.js` | Layout, timeline, SVG renderer and the `<blueprint-scene>` element |
 | `templates/scene.js` | A starting scene |

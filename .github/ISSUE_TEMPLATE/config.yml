@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/intincrab/blueprint/security/policy
+    about: Please report vulnerabilities privately, not in an issue.
+  - name: See the examples
+    url: https://blueprint.intincrab.com
+    about: 21 example sheets you can step through, with their source.

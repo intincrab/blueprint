@@ -1,0 +1,32 @@
+name: Idea or scene request
+description: A feature, a new part for the kit, or a topic you'd like an example sheet for.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of idea
+      options:
+        - A feature or a change
+        - A new part for the kit
+        - An example scene
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you'd like, and what you'd use it for. For a scene, the one mechanism it should explain. For a part, the real-world thing it would stand for.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What you do today
+      description: How you work around it now, if you do.
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to send a pull request for this (see CONTRIBUTING.md)

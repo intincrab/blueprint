@@ -1,0 +1,57 @@
+name: Bug report
+description: A scene draws wrong, a script fails, or the element misbehaves on a page.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For a security problem, don't open an issue: see [SECURITY.md](https://github.com/intincrab/blueprint/blob/main/SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what you got instead. A screenshot or a frames.mjs contact sheet helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce it
+      description: The command you ran, or the page markup, and the scene. Paste the scene file or attach it, trimmed to the smallest one that still shows the problem.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Blueprint version or commit
+      description: From `BLUEPRINT.version`, the CDN tag, or `git log -1 --oneline`.
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS, browser and Node
+      placeholder: macOS 26, Chrome 156, Node 22
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it happens
+      multiple: true
+      options:
+        - On a page (the <blueprint-scene> element or mount())
+        - check.mjs (lint)
+        - frames.mjs
+        - export.mjs (GIF, MP4, PNG)
+        - build.mjs (HTML page)
+        - The skill in Claude Code
+        - The website
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output
+      description: Console errors, or the script's output.
+      render: text

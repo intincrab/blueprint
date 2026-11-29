@@ -12,6 +12,8 @@ Good things to send:
 
 For anything bigger (a new feature, a change to the scene format), open an issue first, so we can agree on the shape before you write it.
 
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as [SECURITY.md](SECURITY.md) describes, not in an issue.
+
 ## Set up
 
 You need Node 18 or later. Linting and building pages need nothing else.
