@@ -579,21 +579,36 @@ $('none-copy').addEventListener('click',function(e){copy($('none-cmd').textConte
 
 /* viewer */
 var dlg=$('vw'),vctl=null,cur=null;
-function openV(id){
-  var m=byId[id];if(!m)return;cur=m;
+/* The viewer's header: title, size, the prompt that makes the sheet, its file and sources. */
+function describe(m){
+  cur=m;
   $('vw-title').textContent=m.title;$('vw-meta').textContent=(m.group==='small'?'Small':'Complex')+' · '+m.steps.length+' steps · '+m.secs+' s';
   $('vw-ask').textContent='/blueprint '+m.prompt;
-  var host=$('vw-scene');if(vctl)vctl.destroy();host.innerHTML='';host.scrollTop=0;
-  vctl=BLUEPRINT.mount(host,BLUEPRINT.scenes[id],{play:'loop',key:true});
-  var ol=$('vw-steps');ol.innerHTML='';
-  var bs=m.steps.map(function(s,i){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=s;b.addEventListener('click',function(){vctl.step(i);});li.appendChild(b);ol.appendChild(li);return b;});
-  var orig=vctl.onStep;vctl.onStep=function(si){orig.call(vctl,si);bs.forEach(function(b,i){if(i===si){b.setAttribute('aria-current','step');}else b.removeAttribute('aria-current');});};
-  vctl.onStep(vctl.stepIndex());
   $('vw-gh').href=GHB+m.file;
   var src=$('vw-src'),links=(m.sources||[]).filter(function(s){return /^https?:\\/\\//i.test(s[1]);});src.textContent='';src.hidden=!links.length;
   if(links.length){src.appendChild(document.createTextNode('Sources: '));links.forEach(function(s,i){if(i)src.appendChild(document.createTextNode(', '));var a=document.createElement('a');a.href=s[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent=s[0];src.appendChild(a);});}
+}
+function openV(id){
+  var m=byId[id];if(!m)return;describe(m);
+  var host=$('vw-scene');if(vctl)vctl.destroy();host.innerHTML='';host.scrollTop=0;
+  /* a linked part opens another sheet in place: the header, the steps and the link follow it */
+  vctl=BLUEPRINT.mount(host,BLUEPRINT.scenes[id],{play:'loop',key:true,onScene:function(c){
+    vctl=c;var sid=Object.keys(BLUEPRINT.scenes).filter(function(k){return BLUEPRINT.scenes[k]===c.spec;})[0];
+    if(byId[sid]){describe(byId[sid]);history.replaceState('',document.title,'#'+sid);}
+    steps(c);
+  }});
+  steps(vctl);
   if(heroCtl)heroCtl.pause();
   if(!dlg.open)dlg.showModal();
+}
+/* The step list beside the sheet: its captions in the language the sheet shows, following a
+   language switch, and the linked sheet's steps after a part opens one. */
+function steps(c){
+  var ol=$('vw-steps');ol.innerHTML='';
+  var bs=c.timeline.steps.map(function(s,i){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=c.caption(i);b.addEventListener('click',function(){c.step(i);});li.appendChild(b);ol.appendChild(li);return b;});
+  c.onLang=function(){bs.forEach(function(b,i){b.textContent=c.caption(i);});};
+  var orig=c.onStep;c.onStep=function(si){orig.call(c,si);bs.forEach(function(b,i){if(i===si){b.setAttribute('aria-current','step');}else b.removeAttribute('aria-current');});};
+  c.onStep(c.stepIndex());
 }
 function near(d){var i=SEQ.indexOf(cur.id);return SEQ[(i+d+SEQ.length)%SEQ.length];}
 function go(id){history.replaceState('',document.title,'#'+id);openV(id);}
