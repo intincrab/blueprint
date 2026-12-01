@@ -21,7 +21,8 @@ const BP = require(resolve(here, '../runtime/blueprint.js'));
 const files = process.argv.slice(2);
 if (!files.length) { console.error('usage: check.mjs scene.js [scene2.js ...]'); process.exit(2); }
 
-const CH = 6.6;                       // label char width at 9.5px with tracking
+const CH = 6.6;
+const READ_SPEEDS = [1, 1.8];     // reading time is checked at 1× and at the GIF's speed                       // label char width at 9.5px with tracking
 const box = (x, y, w, h) => ({ x, y, w, h });
 const hit = (a, b, pad = 0) => a.x < b.x + b.w - pad && b.x < a.x + a.w - pad && a.y < b.y + b.h - pad && b.y < a.y + a.h - pad;
 const inset = (b, d) => box(b.x + d, b.y + d, b.w - 2 * d, b.h - 2 * d);
@@ -195,12 +196,24 @@ for (const [f, got] of loaded) {
     const inLang = k => (k && tl.langs.length > 1 ? ` (${k})` : '');
     tl.steps.forEach((s, i) => { for (const [k, text] of captions(s)) { const c = BP.cols(text); if (c > 120) warn.push(`step ${i + 1}: caption${inLang(k)} is ${c} columns wide; keep it under 120 (a CJK character counts as 2)`); } });
     // A default rest always leaves time to read; an explicit hold can cut it short. The last
-    // caption stays up until the sheet fades out.
-    tl.steps.forEach((s, i) => {
-      const up = (i === tl.steps.length - 1 ? tl.period : s.b) - s.a, short = s.read - up;
-      const [k, text] = captions(s).reduce((m, x) => (BP.cols(x[1]) > BP.cols(m[1]) ? x : m));
-      if (s.held && short > 0.05) warn.push(`step ${i + 1}: caption${inLang(k)} is up ${up.toFixed(1)} s but needs about ${s.read.toFixed(1)} s to read (${BP.cols(text)} columns at 17 a second); raise "hold" to ${(s.b - s.r + short).toFixed(1)} or drop it for the default rest`);
-    });
+    // caption stays up until the sheet fades out. Check at 1× and at 1.8×, the GIF's speed: the
+    // motion speeds up but a hold stays in real seconds, so a caption gets less time at 1.8×.
+    // The suggested hold is the one that is long enough at both.
+    const short = new Map();
+    for (const speed of READ_SPEEDS) {
+      const T = speed === 1 ? tl : BP.compile(spec, BP.layout(spec), speed), P = BP.pace(T);
+      T.steps.forEach((s, i) => {
+        if (!s.held) return;
+        const up = P.real(i === T.steps.length - 1 ? T.period : s.b) - P.real(s.a), by = s.read - up;
+        if (by <= 0.05) return;
+        const need = Math.ceil((s.b - s.r + by) * 10) / 10, was = short.get(i);
+        if (!was || need > was.need) short.set(i, { speed, up, need });
+      });
+    }
+    for (const [i, x] of [...short].sort((a, b) => a[0] - b[0])) {
+      const s = tl.steps[i], [k, text] = captions(s).reduce((m, c) => (BP.cols(c[1]) > BP.cols(m[1]) ? c : m));
+      warn.push(`step ${i + 1}: caption${inLang(k)} is up ${x.up.toFixed(1)} s${x.speed === 1 ? '' : ` at ${x.speed}× (the GIF speed)`} but needs about ${s.read.toFixed(1)} s to read (${BP.cols(text)} columns at 17 a second); raise "hold" to ${x.need.toFixed(1)} or drop it for the default rest`);
+    }
     // Linked parts open another sheet: it should exist, and the part needs its numeral, where the ↗ shows.
     const notes = [];
     for (const pid of L.order) {

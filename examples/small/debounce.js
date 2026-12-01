@@ -51,7 +51,7 @@ BLUEPRINT.scene('debounce', {
       draw: ['clock', 'bell'],
       set: { search: { text: ' ' }, server: { text: 'SERVER' } },
       glow: ['clock', 'bell'],
-      hold: 1.8
+      hold: 3.8
     },
     {
       say: 'Now each key press only winds the timer back to 300 ms. Nothing reaches the server.',

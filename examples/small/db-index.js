@@ -32,7 +32,7 @@ BLUEPRINT.scene('db-index', {
         { on: 's23', item: 'chip', text: 'RUIZ?', dur: 1.2, arrive: { glow: ['c3'], ok: ['c3'] } }
       ],
       then: { note: { at: [445, 304], text: '1,000,000 ROWS READ · ~2 S', anchor: 'middle' } },
-      hold: 1.8
+      hold: 2.7
     },
     {
       say: 'So keep an index (3): a book of names in A–Z order, each with its drawer.',

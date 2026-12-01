@@ -77,7 +77,7 @@ BLUEPRINT.scene('incident', {
     {
       say: 'Root cause: the new limit was copied from a test setting, and nothing checked it before deploy.',
       glow: ['push', 'config'],
-      hold: 2.2
+      hold: 5.0
     },
     {
       say: 'So every config change now passes a check (7) that blocks limits outside the safe range.',
@@ -88,7 +88,7 @@ BLUEPRINT.scene('incident', {
     {
       say: 'Impact: 9 minutes of failed checkouts. The check would have stopped the change before it shipped.',
       note: { at: [560, 330], text: '14:02  LIMIT CHANGED TO 20\n14:06  ALARM FIRES\n14:11  ROLLED BACK\n14:15  ERROR RATE NORMAL', anchor: 'start' },
-      hold: 3
+      hold: 3.6
     }
   ]
 });

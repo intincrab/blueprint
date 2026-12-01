@@ -95,7 +95,7 @@ BLUEPRINT.scene('cdn', {
         { on: 'uL', back: true, item: 'chip', text: 'V1', color: 'fail', dur: 0.8, arrive: { fail: ['userL'] } }
       ],
       note: { at: 'edgeL.s', text: 'STALE FOR UP TO 24 H', dy: 26 },
-      hold: 1.8
+      hold: 4.0
     },
     {
       say: 'So the origin sends a purge (5), and every edge throws its old copy away.',

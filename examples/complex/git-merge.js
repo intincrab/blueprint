@@ -80,7 +80,7 @@ BLUEPRINT.scene('git-merge', {
       draw: ['span'],
       glow: ['c2'],
       then: { fail: ['merge'], glow: ['f2', 'c3'], note: { at: 'merge.n', text: 'CONFLICT · LINE 3', dx: -10, dy: -24, anchor: 'end' } },
-      hold: 1.8
+      hold: 3.1
     },
     {
       say: 'Git cannot guess which price is right, so it stops and asks a person (5).',

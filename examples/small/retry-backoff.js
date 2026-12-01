@@ -67,7 +67,7 @@ BLUEPRINT.scene('retry-backoff', {
         { at: [310, 302], text: '4 TRIES · 7 S OF WAITING', anchor: 'middle' },
         { at: 'clock.s', text: 'NEXT WAIT = 2 × LAST', dy: 26 }
       ],
-      hold: 2.4
+      hold: 2.8
     }
   ]
 });

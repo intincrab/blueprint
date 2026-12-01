@@ -61,7 +61,7 @@ BLUEPRINT.scene('emudhra', {
       set: { key: { text: 'KEY = 4' } },
       fail: ['key'],
       note: { at: 'key.w', text: 'EVERY KEY BELOW 256', dx: -14, dy: 3 },
-      hold: 2.2
+      hold: 4.7
     },
     {
       say: 'Anyone could work the keys out from the public certificates, in under a second on a laptop.',
@@ -99,7 +99,7 @@ BLUEPRINT.scene('emudhra', {
         { at: [520, 292], text: '17 OCT  KEYS REPORTED\n17 OCT  BLOCKED IN FIREFOX\n18 OCT  KEYS REVOKED\n20 OCT  ROOT DISTRUSTED\n22 OCT  EMUDHRA EXITS TLS', anchor: 'start' }
       ],
       ok: ['phone'],
-      hold: 3
+      hold: 3.5
     }
   ]
 });

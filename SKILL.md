@@ -105,7 +105,7 @@ These come from the reading behind the style (Byrne, Victor, Ciechanowski, Thing
 - **But… so….** Every part after the first arrives because of a problem the reader just saw. The caption of the step that shows the problem ends on it ("…and every lookup is slow."); the next step's caption starts with "So" and adds the part.
 - **Number parts in the order they appear** (1, 2, 3…) and refer to them in captions as "(2)". Give every numbered part a `name` and `note` for the key.
 - **Plain words in captions.** Write for a curious twelve-year-old: "a drawer by the door that keeps recent answers", not "an LRU cache layer". Put the term of art in the label (`CACHE`) and the key, once.
-- **One caption, one sentence, under 100 characters.** It says what is happening now, not what happened. Leave out `hold` and each step rests long enough to read its caption (about 17 characters a second); `check.mjs` warns when an explicit `hold` is too short for its caption.
+- **One caption, one sentence, under 100 characters.** It says what is happening now, not what happened. Leave out `hold` and each step rests long enough to read its caption (about 17 characters a second); `check.mjs` warns when an explicit `hold` is too short for its caption, at 1× and at the GIF's 1.8×.
 - **Yellow is for what moves or matters now.** Red only for a failure, green only for success. Everything else is line work.
 - **Real numbers.** Notes carry real units: `~120 MS`, `4 KB`, `3 TRIES`. Use the `dim` line for a measured span.
 - **Every step changes something.** If a step only has a caption, merge it into the next one.

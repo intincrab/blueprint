@@ -50,7 +50,7 @@ BLUEPRINT.scene('transaction-log', {
         { on: 'jr', item: 'chip', text: '+₹500', color: 'fail', dur: 0.9, span: [0, 0.55], arrive: { set: { power: { on: 0 } }, fail: ['ravi', 'power'] } }
       ],
       then: { note: { at: [610, 236], text: 'TOTAL ₹1,800 · ₹500 LOST', anchor: 'middle', dx: 0 } },
-      hold: 1.8
+      hold: 2.8
     },
     {
       say: 'So, starting over, the database first writes the whole plan into a log (6).',
@@ -70,7 +70,7 @@ BLUEPRINT.scene('transaction-log', {
         { on: 'ja', item: 'chip', text: '−₹500', dur: 0.9, arrive: { set: { asha: { level: 0.6, text: 'ASHA\n₹1,500' } } } },
         { on: 'jr', item: 'chip', text: '+₹500', color: 'fail', dur: 0.9, span: [0, 0.55], arrive: { set: { power: { on: 0 } }, fail: ['ravi', 'power'] } }
       ],
-      hold: 1.6
+      hold: 3.6
     },
     {
       say: 'On restart, the replayer (7) reads the log, finds COMMIT, and finishes the +₹500.',
@@ -88,7 +88,7 @@ BLUEPRINT.scene('transaction-log', {
         { on: 'jl', item: 'chip', text: 'COMMIT', color: 'fail', dur: 0.9, span: [0, 0.5], arrive: { set: { power: { on: 0 } }, fail: ['power'] } }
       ],
       then: { set: { power: { on: 1 } }, spin: ['gear'], note: { at: 'log.n', text: 'NO COMMIT · SKIPPED', dy: -8 } },
-      hold: 1.8
+      hold: 2.9
     },
     {
       say: 'Log first, then balances: after any crash, the log says exactly what to finish.',

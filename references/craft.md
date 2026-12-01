@@ -152,7 +152,7 @@ run: [
 
 ### Timing
 
-A step lasts: draws (0.85 s each, staggered 0.16 s) + runs + `then` (0.9 s) + `hold`. With no `hold`, the rest is at least 1.4 s and grows so the caption stays up for its length at about 17 characters a second (a 70-character caption gets about 4.1 s from the start of the step). A Chinese, Japanese or Korean character counts as two, and a step with captions in several languages rests for the slowest one. An explicit `hold` wins, and `check.mjs` warns when it leaves a caption up too briefly to read. Aim for 3–6 s per step. A small scene runs 15–30 s, a complex one 35–70 s. The loop fades out and starts again.
+A step lasts: draws (0.85 s each, staggered 0.16 s) + runs + `then` (0.9 s) + `hold`. With no `hold`, the rest is at least 1.4 s and grows so the caption stays up for its length at about 17 characters a second (a 70-character caption gets about 4.1 s from the start of the step). A Chinese, Japanese or Korean character counts as two, and a step with captions in several languages rests for the slowest one. An explicit `hold` wins (it is real seconds at any speed), and `check.mjs` warns when it leaves a caption up too briefly to read, at 1× and at 1.8×, the GIF's speed, where the motion before it is faster. Its suggested `hold` works at both. Aim for 3–6 s per step. A small scene runs 15–30 s, a complex one 35–70 s. The loop fades out and starts again.
 
 ### Languages
 
@@ -226,7 +226,7 @@ A big system is several sheets, not one crowded one. Write an overview scene and
 
 `--out` ending in `.png`, `.gif` or `.mp4` sets the file name (each format keeps its own extension; `--steps` adds `-01`, `-02`…). Any other `--out` is a folder. `--scene <id>` picks a scene from a file with several, and `--lang zh` the caption language of a scene written in several. Exports do not include `sources`, and a link is just a numeral in a GIF or PNG.
 
-`--speed` speeds up only the motion: the rests play in real seconds, so every caption keeps its reading time. The `speed` attribute on the element works the same way.
+`--speed` speeds up only the motion: the rests play in real seconds, so every caption keeps its reading time. The `speed` attribute on the element works the same way. Speed is fixed when a sheet mounts, because it shapes the timeline: to change it, mount the scene again with `{ speed }` (the controller's `speed` is read-only). `export.mjs` accepts 0.1 to 10.
 
 A good GIF stays under about 5 MB: lower `--width` or `--fps` if it grows past that. Long rests cost little, since a GIF stores a still frame once.
 

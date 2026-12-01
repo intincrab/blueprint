@@ -121,7 +121,7 @@ BLUEPRINT.scene('kafka', {
         { at: 'topic.s', text: 'KEPT 7 DAYS', dy: 16 },
         { at: 'group.s', text: 'RESUMED AT 5', dy: 16 }
       ],
-      hold: 2.6
+      hold: 3.2
     }
   ]
 });
