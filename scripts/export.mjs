@@ -58,6 +58,8 @@ if (bad.length || !formats.length) die(`unknown --format ${bad.join(', ') || '(e
 if (opt.steps && !formats.includes('png')) die('--steps writes one PNG per step, so it needs --format png (or all)');
 if (opt.paper && !['blue', 'linen'].includes(opt.paper)) die(`--paper must be blue or linen (got "${opt.paper}")`);
 for (const k of ['width', 'fps', 'speed', 'scale']) if (opt[k] != null && !(+opt[k] > 0)) die(`--${k} must be a positive number (got "${opt[k]}")`);
+// The player clamps speed to 0.1–10 and says so only in the page console, which export does not show.
+if (opt.speed != null && (+opt.speed < 0.1 || +opt.speed > 10)) die(`--speed must be between 0.1 and 10 (got "${opt.speed}")`);
 if (opt.hold != null && !(+opt.hold >= 0)) die(`--hold must be 0 or more seconds (got "${opt.hold}")`);
 if (opt.audio && !formats.includes('mp4')) console.warn('warn: --audio is only used for MP4; ignoring it');
 if (opt.audio && formats.includes('mp4') && !existsSync(resolve(opt.audio))) die(`--audio: no such file ${opt.audio}`, 1);
