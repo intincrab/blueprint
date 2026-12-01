@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // Render the README's media: an animated preview of one sheet (PNG frames for gif.swift) and finished-sheet stills.
+// The preview follows the runtime's pacing: --speed speeds up the motion only, and each caption
+// rests long enough to read, as in export.mjs.
 //   NODE_PATH=<playwright>/node_modules node video/readme-media.mjs --out /tmp/readme [--scene cache] [--fps 20] [--speed 2.4] [--width 1280] [--scale 1]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import { launchChromium } from '../scripts/lib/chromium.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '..');
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('playwright-core'); }
@@ -40,23 +43,31 @@ const { readScenes, sceneScript } = await import('../scripts/lib/scene-file.mjs'
 const parsed = ['small', 'complex'].flatMap(g => readdirSync(join(root, 'examples', g)).filter(f => f.endsWith('.js')).flatMap(f => readScenes(join(root, 'examples', g, f))));
 writeFileSync(file, page + `<script>${sceneScript(parsed)}</script>`);
 
-const browser = await pw.chromium.launch();
+const browser = await launchChromium(pw).catch(e => { console.error(e.message); process.exit(1); });
 const p = await browser.newPage({ viewport: { width, height: 1000 }, deviceScaleFactor: scale });
 await p.goto(pathToFileURL(file).href);
 await p.evaluate(() => document.fonts.ready.then(() => Promise.all(['500 12px "IBM Plex Mono"', 'italic 400 54px "Instrument Serif"', '500 21px "Instrument Sans"'].map(f => document.fonts.load(f)))));
-const mountAt = async (id, where = 'h') => p.evaluate(([id, where]) => {
+const mountAt = async (id, where = 'h', speed = 1) => p.evaluate(([id, where, speed]) => {
   const h = document.getElementById(where); h.innerHTML = '';
-  window.C = BLUEPRINT.mount(h, BLUEPRINT.scenes[id], { play: 'still', controls: false, font: false });
+  window.C = BLUEPRINT.mount(h, BLUEPRINT.scenes[id], { play: 'still', controls: false, font: false, speed });
   return window.C.timeline.total;
-}, [id, where]);
+}, [id, where, speed]);
 const box = async (sel = '#card') => p.locator(sel).boundingBox();
 
-// animated preview
-const total = await mountAt(scene), hold = 1.6;
-const n = Math.ceil((total / speed + hold) * fps);
+// animated preview: frame times from the runtime's pacing (motion at --speed, rests in real
+// seconds), then the finished sheet for `hold` seconds
+await mountAt(scene, 'h', speed);
+const hold = 1.6;
+const times = await p.evaluate(([fps, hold]) => {
+  const P = window.C.pace, end = window.C.timeline.total, out = [];
+  for (let i = 0, n = Math.ceil(P.total * fps); i <= n; i++) out.push(Math.min(end, P.scene(i / fps)));
+  for (let i = 0; i < Math.ceil(hold * fps); i++) out.push(end);
+  return out;
+}, [fps, hold]);
+const n = times.length;
 const clip = await box();
 for (let i = 0; i < n; i++) {
-  const t = Math.min(total, (i / fps) * speed);
+  const t = times[i];
   await p.evaluate(t => window.C.seek(t), t);
   await p.screenshot({ path: join(out, 'frames', `f${String(i).padStart(4, '0')}.png`), clip });
 }
