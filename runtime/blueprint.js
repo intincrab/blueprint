@@ -799,7 +799,7 @@
   var uid = 0;
   var CSS = [
     'blueprint-scene{display:block}',
-    '.bp-wrap{position:relative}',
+    '.bp-wrap{position:relative;--bp-font:' + FONT + '}',
     '.bp-svg{display:block;width:100%;height:auto;border-radius:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}',
     '.bp-svg .bp-ln{fill:none;stroke:var(--bp-ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1}',
     '.bp-svg .bp-sh{stroke-width:2.6}',
@@ -1249,7 +1249,7 @@
     // controls
     var bar = null, dots = [], playBtn = null, backBtn = null, langBtns = [], io = null;
     var ctl = {
-      t: 0, rt: 0, playing: false, stopAt: null, visible: true, destroyed: false, mode: mode, speed: speed, lang: tl.lang, langs: tl.langs,
+      t: 0, rt: 0, playing: false, stopAt: null, visible: true, destroyed: false, mode: mode, lang: tl.lang, langs: tl.langs, spec: spec,
       onStep: function (si) {
         dots.forEach(function (d, i) { if (i === si) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
       },
@@ -1280,7 +1280,10 @@
         var l = matchLang(tl.langs, [code]);
         if (this.destroyed || !l || l === this.lang) return;
         this.lang = l; lastCap = null; svg.setAttribute('lang', l); setLabel(); syncLangs(); update(this.t);
+        if (typeof this.onLang === 'function') this.onLang(l);
       },
+      // Step i's caption in the language now showing.
+      caption: function (i) { return tl.steps[i] ? sayOf(i) : ''; },
       // Linked sheets: open another scene in this one's place, and come back to where it was.
       open: function (id, fromPart) {
         if (this.destroyed) return null;
@@ -1307,6 +1310,13 @@
       }
     };
     held.ctl = ctl;
+    // The speed is part of the timeline (rests stay in real seconds), so it is fixed at mount.
+    // To change it, mount the scene again with { speed }.
+    Object.defineProperty(ctl, 'speed', {
+      enumerable: true,
+      get: function () { return speed; },
+      set: function () { if (root.console) root.console.warn('[blueprint] speed is fixed when a scene mounts; mount it again with { speed } to change it'); }
+    });
     // After a linked sheet replaces this one, calls on this controller reach the sheet now
     // showing (opts.onScene hands over the new controller as well).
     var own = {};
