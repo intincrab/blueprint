@@ -212,6 +212,12 @@ h2{font-weight:600;font-size:clamp(28px,3.6vw,40px);line-height:1.08;letter-spac
 .find{height:42px;width:220px;max-width:100%;border:1px solid var(--line2);border-radius:11px;background:var(--bg);color:var(--fg);font:400 15px/1 var(--sans);padding:0 12px;outline:none;transition:border-color .15s,box-shadow .15s}
 .find::placeholder{color:var(--faint)}
 .find:focus{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+.wild{margin-top:40px;max-width:72ch}
+.wild .fig{margin-bottom:10px}
+.wild ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;color:var(--muted);font-size:16px;line-height:1.6}
+.wild code{font:500 .9em var(--mono);color:var(--fg)}
+.wild a{color:var(--fg);font-weight:500}
+.wild .m{color:var(--faint)}
 .none{margin-top:32px;background:var(--bg2);border-radius:14px;padding:28px;display:grid;gap:12px;justify-items:start}
 .none p{color:var(--muted)}
 .none .code{width:100%;max-width:520px}
@@ -428,6 +434,14 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.6vw,72px);lin
     </div>
     <div class="grid" id="grid">${gridOrder.map(card).join('')}</div>
     <div class="none" id="none" role="status" hidden><p id="none-p"></p><div class="code"><pre><code id="none-cmd"></code></pre><button class="copy" type="button" id="none-copy">Copy</button></div></div>
+    <div class="wild">
+      <p class="fig">Seen in the wild</p>
+      <ul>
+        <li><a href="https://github.com/CassieFox23/tab-a8-firmware#readme" target="_blank" rel="noopener">CassieFox23 animated how a Galaxy Tab A8 powers on ↗</a> in a firmware teardown, and published the scene’s source. <span class="m">On GitHub.</span></li>
+        <li><a href="https://note.com/kicdcry/n/n547bd77eda10" target="_blank" rel="noopener">ポポコム武田 drew how a shop’s LINE auto-replies work ↗</a> on linen paper, and added five parts of their own: a smartphone, a noren shop front, a table QR code, an order slip and a calendar. <span class="m">On note.com, in Japanese.</span></li>
+        <li><a href="https://www.npmjs.com/package/@giljae/pi-blueprint" target="_blank" rel="noopener">giljae packaged Blueprint for the Pi coding agent ↗</a>, so <code>/blueprint</code> works there too. <span class="m">On npm.</span></li>
+      </ul>
+    </div>
   </section>
 
   <section id="install" aria-labelledby="in-h" data-rise>
