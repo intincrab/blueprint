@@ -127,7 +127,8 @@ code,pre{font-family:var(--mono)}
 
 .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
 .bar.stuck{border-bottom-color:var(--line)}
-.nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:14px}
+.nav{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:14px}
+.nav-toggle{display:none}
 .nav-cta{border:0;border-radius:9px;background:var(--btn);color:var(--btn-ink);font-weight:500;font-size:13.5px;line-height:1;padding:10px 13px;margin-left:6px;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .2s,transform .2s var(--ease),visibility .2s}
 .bar.past .nav-cta{opacity:1;visibility:visible;transform:none}
 .nav .links a[aria-current=true]{color:var(--fg)}
@@ -285,6 +286,20 @@ dialog[open]{animation:pop .25s var(--ease)}
 @media (max-width:560px){.nav{gap:8px}.nav .links{width:100%;margin-left:0;justify-content:space-between}.nav .links a{padding:8px 10px}.grid{grid-template-columns:minmax(0,1fr)}.cmd,.ghost{width:100%}.ghost{justify-content:center}.cmd{justify-content:space-between}.chips span{display:none}.chain{grid-template-columns:minmax(0,1fr)}.nav-cta{display:none}dialog{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}.vw{max-height:100dvh}.vw-scene{padding:10px}.vw-scene .bp-key{display:none}.prompt label{display:none}.prompt{padding-left:12px}}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.js [data-rise]{opacity:1;transform:none}}
 
+/* A disclosure keeps the mobile header to one row; links remain visible without JS. */
+@media (max-width:720px){
+  .nav{gap:8px;padding-block:10px}
+  .js .nav-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-left:auto;min-height:44px;padding:8px 12px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font-size:14px}
+  .nav-toggle svg{width:16px;height:16px}
+  .nav-toggle:focus-visible{outline-color:currentColor}
+  .nav .nav-cta{display:none}
+  .nav .links{width:100%;margin:0;flex-direction:column;align-items:stretch;gap:3px;padding:10px;background:var(--blue);border:1px solid #ffffff30;border-radius:10px;box-shadow:0 12px 24px #0d1b2e26}
+  .nav .links a,.nav .links a.hide-s{display:block;padding:10px 12px;min-height:44px}
+  .js .nav .links{display:none;position:absolute;top:100%;left:0;max-height:calc(100dvh - 84px);overflow-y:auto}
+  .js .nav.is-open .links{display:flex}
+  .bar.stuck .nav .links{background:#fff;border-color:var(--line)}
+}
+
 /* ===== revamp: light paper, blueprint-blue fields, serif display ===== */
 .grid-bg{}
 .bar{background:var(--blue);color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background-color .25s,color .25s,border-color .25s}
@@ -382,7 +397,8 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.6vw,72px);lin
 <div class="bar" id="bar"><div class="wrap">
   <nav class="nav" aria-label="Main">
     <a class="mark" href="#top" aria-label="Blueprint, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="t" width="32" height="32" rx="7.5"/><path class="s" d="M15.9 5.6 L10.6 26"/><circle class="s" cx="18.6" cy="19.6" r="5.55"/><circle class="d" cx="18.6" cy="19.6" r="1.9" fill="#ffcf4a"/></svg><span>blueprint</span></a>
-    <div class="links"><a href="#how" class="hide-s" data-nav="how">How it works</a><a href="#examples" data-nav="examples">Examples</a><a href="./playground.html">Playground</a><a href="#install" data-nav="install">Install</a><a href="${GH}" target="_blank" rel="noopener" class="hide-s">GitHub ↗</a><button class="nav-cta" type="button" data-copy="${esc(INSTALL)}" data-install>Copy install</button></div>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span>Menu</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+    <div class="links" id="nav-links"><a href="#how" class="hide-s" data-nav="how">How it works</a><a href="#examples" data-nav="examples">Examples</a><a href="./playground.html">Playground</a><a href="#install" data-nav="install">Install</a><a href="${GH}" target="_blank" rel="noopener" class="hide-s">GitHub ↗</a><button class="nav-cta" type="button" data-copy="${esc(INSTALL)}" data-install>Copy install</button></div>
   </nav>
 </div></div>
 <header class="hero" id="top"><div class="wrap">
@@ -503,6 +519,21 @@ function copy(text,btn){
   function fb(){var t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}t.remove();}
 }
 document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;copy(b.getAttribute('data-copy'),b);if(b.hasAttribute('data-install'))$('after').hidden=false;});
+
+/* Mobile navigation disclosure: native links and button keyboard behavior. */
+var menuButton=$('nav-toggle'),menuLinks=$('nav-links'),menuNav=menuButton.closest('nav'),mobileNav=matchMedia('(max-width:720px)');
+function setMenu(open,restoreFocus){
+  menuNav.classList.toggle('is-open',open);
+  menuButton.setAttribute('aria-expanded',String(open));
+  menuButton.querySelector('span').textContent=open?'Close':'Menu';
+  if(restoreFocus)menuButton.focus();
+}
+menuButton.addEventListener('click',function(){setMenu(menuButton.getAttribute('aria-expanded')!=='true');});
+menuNav.addEventListener('click',function(e){if(e.target.closest('a'))setMenu(false,mobileNav.matches&&menuLinks.contains(e.target));});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menuButton.getAttribute('aria-expanded')==='true'){setMenu(false,true);e.preventDefault();}});
+document.addEventListener('click',function(e){if(!menuNav.contains(e.target))setMenu(false);});
+menuNav.addEventListener('focusout',function(e){if(!menuNav.contains(e.relatedTarget))setMenu(false);});
+mobileNav.addEventListener('change',function(){var moveFocus=mobileNav.matches&&menuLinks.contains(document.activeElement);setMenu(false,moveFocus);});
 
 /* entrances, sticky bar, current section */
 var rio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});
