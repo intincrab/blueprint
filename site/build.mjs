@@ -5,6 +5,7 @@
 //      vercel.json (security headers) and package.json (the Vercel build step, see below)
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { buildPlayground } from './playground.mjs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseScenes, sceneScript } from '../scripts/lib/scene-file.mjs';
@@ -126,14 +127,14 @@ code,pre{font-family:var(--mono)}
 
 .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
 .bar.stuck{border-bottom-color:var(--line)}
-.nav{display:flex;align-items:center;gap:24px;padding-block:14px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:14px}
 .nav-cta{border:0;border-radius:9px;background:var(--btn);color:var(--btn-ink);font-weight:500;font-size:13.5px;line-height:1;padding:10px 13px;margin-left:6px;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .2s,transform .2s var(--ease),visibility .2s}
 .bar.past .nav-cta{opacity:1;visibility:visible;transform:none}
 .nav .links a[aria-current=true]{color:var(--fg)}
 .mark{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.02em;text-decoration:none}
 .mark i{width:16px;height:16px;border-radius:4px;background:#1d4b8a;position:relative;display:block}
 .mark i::after{content:"";position:absolute;inset:4px;border:1.3px solid #eaf2ff;border-radius:1px}
-.nav .links{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14.5px}
+.nav .links{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14.5px}
 .nav .links a{text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:8px;transition:color .15s,background-color .15s}
 .nav .links a:hover{color:var(--fg);background:var(--bg2)}
 
@@ -281,7 +282,7 @@ dialog[open]{animation:pop .25s var(--ease)}
 @media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vw{display:flex;flex-direction:column;gap:16px;overflow:auto}.vw-side{display:contents}.vw-top{order:0;padding:16px 16px 0}.vw-scene{order:1;overflow:visible;flex:none}.vw-side>*:not(.vw-top){order:2;margin-inline:16px}.vw-acts{padding-bottom:20px}.vw-hint{display:none}}
 @media (max-width:860px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.how,.inst{grid-template-columns:minmax(0,1fr)}.tools{width:100%}.find{flex:1;width:auto}.nav .links a.hide-s{display:none}}
-@media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}.cmd,.ghost{width:100%}.ghost{justify-content:center}.cmd{justify-content:space-between}.chips span{display:none}.chain{grid-template-columns:minmax(0,1fr)}.nav-cta{display:none}dialog{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}.vw{max-height:100dvh}.vw-scene{padding:10px}.vw-scene .bp-key{display:none}.prompt label{display:none}.prompt{padding-left:12px}}
+@media (max-width:560px){.nav{gap:8px}.nav .links{width:100%;margin-left:0;justify-content:space-between}.nav .links a{padding:8px 10px}.grid{grid-template-columns:minmax(0,1fr)}.cmd,.ghost{width:100%}.ghost{justify-content:center}.cmd{justify-content:space-between}.chips span{display:none}.chain{grid-template-columns:minmax(0,1fr)}.nav-cta{display:none}dialog{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}.vw{max-height:100dvh}.vw-scene{padding:10px}.vw-scene .bp-key{display:none}.prompt label{display:none}.prompt{padding-left:12px}}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.js [data-rise]{opacity:1;transform:none}}
 
 /* ===== revamp: light paper, blueprint-blue fields, serif display ===== */
@@ -381,7 +382,7 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.6vw,72px);lin
 <div class="bar" id="bar"><div class="wrap">
   <nav class="nav" aria-label="Main">
     <a class="mark" href="#top" aria-label="Blueprint, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="t" width="32" height="32" rx="7.5"/><path class="s" d="M15.9 5.6 L10.6 26"/><circle class="s" cx="18.6" cy="19.6" r="5.55"/><circle class="d" cx="18.6" cy="19.6" r="1.9" fill="#ffcf4a"/></svg><span>blueprint</span></a>
-    <div class="links"><a href="#how" class="hide-s" data-nav="how">How it works</a><a href="#examples" data-nav="examples">Examples</a><a href="#install" data-nav="install">Install</a><a href="${GH}" target="_blank" rel="noopener" class="hide-s">GitHub ↗</a><button class="nav-cta" type="button" data-copy="${esc(INSTALL)}" data-install>Copy install</button></div>
+    <div class="links"><a href="#how" class="hide-s" data-nav="how">How it works</a><a href="#examples" data-nav="examples">Examples</a><a href="./playground.html">Playground</a><a href="#install" data-nav="install">Install</a><a href="${GH}" target="_blank" rel="noopener" class="hide-s">GitHub ↗</a><button class="nav-cta" type="button" data-copy="${esc(INSTALL)}" data-install>Copy install</button></div>
   </nav>
 </div></div>
 <header class="hero" id="top"><div class="wrap">
@@ -654,7 +655,7 @@ if (existsSync(join(here, 'og.png'))) copyFileSync(join(here, 'og.png'), join(he
 writeFileSync(join(here, 'dist/package.json'), JSON.stringify({
   name: 'blueprint-site', private: true,
   // vercel.json stays at the deploy root, where Vercel reads it; robots.txt and sitemap.xml are copied.
-  scripts: { build: "node -e \"const fs=require('fs');fs.mkdirSync('public',{recursive:true});for(const f of fs.readdirSync('.'))if(!['public','package.json','vercel.json','.vercel','node_modules'].includes(f))fs.cpSync(f,'public/'+f,{recursive:true})\"" }
+  scripts: { build: "node -e \"const fs=require('fs');fs.mkdirSync('public',{recursive:true});for(const f of ['index.html','playground.html','og.png','robots.txt','sitemap.xml'])if(fs.existsSync(f))fs.copyFileSync(f,'public/'+f)\"" }
 }, null, 2) + '\n');
 writeFileSync(join(here, 'dist/robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 writeFileSync(join(here, 'dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n</urlset>\n`);
@@ -663,11 +664,13 @@ const cut = body.indexOf('<div class="bar"');
 if (cut < 0) throw new Error('site/build.mjs: page start marker not found');
 const page = `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n${body.slice(0, cut).trim()}\n</head><body>\n${body.slice(cut)}\n</body></html>\n`;
 writeFileSync(join(here, 'dist/index.html'), page);
+const playground = buildPlayground(scenes, runtime);
+writeFileSync(join(here, 'dist/playground.html'), playground);
 // Security headers. Every inline <script> is allowed by its hash, so nothing else inline can run;
 // styles stay 'unsafe-inline' because the runtime writes style attributes and a <style> element.
 // Loads: Google Fonts (css + font files), the favicon as a data: URL, and Vercel Web Analytics
 // from this origin (/_vercel/insights/script.js, which posts back to /_vercel/insights/*).
-const hashes = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
+const hashes = [...(page + playground).matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
 const CSP = [
   "default-src 'self'", `script-src 'self' ${hashes.join(' ')}`, "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src https://fonts.gstatic.com", "img-src 'self' data:", "connect-src 'self'", "object-src 'none'", "base-uri 'self'",

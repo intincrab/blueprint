@@ -94,6 +94,21 @@ Watch any of them at **[blueprint.intincrab.com](https://blueprint.intincrab.com
 | [A lock stopping lost updates](examples/small/mutex.js) | [How a compiler turns text into a program](examples/complex/compiler.js) |
 | | [How a language model writes](examples/complex/llm.js) |
 
+## Online playground
+
+The site’s **Playground** lets you choose any of the 21 examples, edit its scene as JSON, and see a live preview. Invalid edits keep the last valid preview visible and disable downloading until fixed. Edits are kept while switching examples in the same tab; refreshing clears them.
+
+**Download HTML** saves a standalone, offline page with the runtime, linked scenes, and source references included. No account or API key is needed.
+
+To try it locally:
+
+```bash
+npm run site
+python3 -m http.server 8080 --directory site/dist
+```
+
+Open `http://localhost:8080/playground.html`. To run the browser checks after building, use `node scripts/test-playground.mjs` (requires Playwright and Chromium; `BLUEPRINT_CHROMIUM` can select your installed browser).
+
 ## Put it on a page
 
 No Claude, no install, no build step: one script tag from a CDN, and the scene written into the page as JSON. This works in docs, course pages and blogs.
