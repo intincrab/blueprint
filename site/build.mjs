@@ -465,6 +465,7 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.6vw,72px);lin
     <div class="wild">
       <p class="fig">Seen in the wild</p>
       <ul>
+        <li><a href="https://www.perplexity.ai/plugins/skills/4deab09d-8afa-40be-b37a-e3e5d11017b4" target="_blank" rel="noopener">Perplexity added Blueprint to Perplexity Computer ↗</a> as day 10 of its plugins advent calendar, so every Perplexity Computer user can ask for a drawing. <a href="https://x.com/jeffgrimes9/status/2131062593125302376" target="_blank" rel="noopener">Jeff Grimes announced it ↗</a> with a sheet on two-factor login codes. <span class="m">On Perplexity and X.</span></li>
         <li><a href="https://github.com/CassieFox23/tab-a8-firmware#readme" target="_blank" rel="noopener">CassieFox23 animated how a Galaxy Tab A8 powers on ↗</a> in a firmware teardown, and published the scene’s source. <span class="m">On GitHub.</span></li>
         <li><a href="https://note.com/kicdcry/n/n547bd77eda10" target="_blank" rel="noopener">ポポコム武田 drew how a shop’s LINE auto-replies work ↗</a> on linen paper, and added five parts of their own: a smartphone, a noren shop front, a table QR code, an order slip and a calendar. <span class="m">On note.com, in Japanese.</span></li>
         <li><a href="https://www.npmjs.com/package/@giljae/pi-blueprint" target="_blank" rel="noopener">giljae packaged Blueprint for the Pi coding agent ↗</a>, so <code>/blueprint</code> works there too. <span class="m">On npm.</span></li>
