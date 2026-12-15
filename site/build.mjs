@@ -391,9 +391,20 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.6vw,72px);lin
 .vw-top h2{font-size:30px;line-height:1.05}
 @media (max-width:980px){.card.feature{grid-row:auto}.tb{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.card.feature{grid-column:auto}.tb{grid-template-columns:minmax(0,1fr)}.tb .w2{grid-column:auto}.tb-main{grid-template-columns:minmax(0,1fr)}.tb-copy{justify-self:start}.how{gap:20px}}
+.news{background:var(--yel);color:#1a1300;font-size:14px;line-height:1.45}
+.news .wrap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 14px;padding-block:9px;text-align:center}
+.news b{font-weight:600}
+.news a{color:#1a1300;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap}
+.news a:hover{text-decoration-thickness:2px}
+.news a:focus-visible{outline-color:#1a1300}
+@media (max-width:560px){.news{font-size:13px}.news .wrap{justify-content:flex-start;text-align:left}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 
+<aside class="news" aria-label="News"><div class="wrap">
+  <span><b>Now in Perplexity.</b> Blueprint was day 10 of the Perplexity plugins advent calendar, open to every Perplexity Computer user.</span>
+  <span><a href="https://www.perplexity.ai/plugins/skills/4deab09d-8afa-40be-b37a-e3e5d11017b4" target="_blank" rel="noopener">Use it in Perplexity ↗</a> · <a href="https://x.com/jeffgrimes9/status/2131062593125302376" target="_blank" rel="noopener">The announcement ↗</a></span>
+</div></aside>
 <div class="bar" id="bar"><div class="wrap">
   <nav class="nav" aria-label="Main">
     <a class="mark" href="#top" aria-label="Blueprint, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="t" width="32" height="32" rx="7.5"/><path class="s" d="M15.9 5.6 L10.6 26"/><circle class="s" cx="18.6" cy="19.6" r="5.55"/><circle class="d" cx="18.6" cy="19.6" r="1.9" fill="#ffcf4a"/></svg><span>blueprint</span></a>
