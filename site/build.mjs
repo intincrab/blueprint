@@ -254,8 +254,36 @@ document.addEventListener('click',function(e){if(!menuNav.contains(e.target))set
 menuNav.addEventListener('focusout',function(e){if(!menuNav.contains(e.relatedTarget))setMenu(false);});
 mobileNav.addEventListener('change',function(){var moveFocus=mobileNav.matches&&menuLinks.contains(document.activeElement);setMenu(false,moveFocus);});
 
+/* The wheel glides: each turn moves a target and the page eases to it. Only plain vertical wheel over the
+   page itself; keys, the scrollbar, touch, zoom, the viewer and anything that scrolls on its own stay native. */
 var moved=-1e9;
 window.addEventListener('scroll',function(){moved=performance.now();},{passive:true});
+if(!reduce)(function(){
+  var to=0,at=0,set=0,raf=0,last=0,GLIDE=85;
+  function halt(){cancelAnimationFrame(raf);raf=0;}
+  function own(el,dy){
+    for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+      if(el.scrollHeight>el.clientHeight+1&&/auto|scroll/.test(getComputedStyle(el).overflowY)&&(dy<0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1))return true;
+    }
+    return false;
+  }
+  function step(now){
+    if(Math.abs(window.scrollY-set)>2){raf=0;return;}
+    at+=(to-at)*(1-Math.exp(-Math.min(50,Math.max(1,now-last))/GLIDE));last=now;
+    var end=Math.abs(to-at)<0.5;if(end)at=to;
+    window.scrollTo({top:at,behavior:'instant'});set=window.scrollY;
+    raf=end?0:requestAnimationFrame(step);
+  }
+  window.addEventListener('wheel',function(e){
+    if(!e.cancelable||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||$('vw').open||own(e.target,e.deltaY)){halt();return;}
+    var max=document.documentElement.scrollHeight-window.innerHeight,from=raf?to:window.scrollY;
+    var next=Math.max(0,Math.min(max,from+e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?window.innerHeight:1)));
+    if(!raf&&next===from)return;
+    e.preventDefault();to=next;
+    if(!raf){at=set=window.scrollY;last=performance.now();raf=requestAnimationFrame(step);}
+  },{passive:false});
+  ['pointerdown','keydown','hashchange','blur'].forEach(function(t){window.addEventListener(t,halt);});
+})();
 
 /* sticky bar, current section */
 new IntersectionObserver(function(es){$('bar').classList.toggle('past',!es[0].isIntersecting);},{rootMargin:'-60px 0px 0px 0px'}).observe(document.querySelector('.get'));
