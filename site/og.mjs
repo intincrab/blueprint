@@ -8,40 +8,45 @@ import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { launchChromium } from '../scripts/lib/chromium.mjs';
 import { readScenes, sceneScript } from '../scripts/lib/scene-file.mjs';
+import { drawMachine, runMachines, MACHINE_CSS, HATCH, FONTS } from './machine.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '..');
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('playwright-core'); }
 
+const BP = require('../runtime/blueprint.js');
+
 const html = `<!doctype html><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="${FONTS}">
 <style>
+:root{--ink:#1f3fbf;--red:#d92c23;--paper:#fff;--pen:'Nixie One',serif}
 *{box-sizing:border-box}
 html,body{margin:0;width:1200px;height:630px;overflow:hidden}
-body{position:relative;background-color:#1d4b8a;color:#fff;font-family:'Instrument Sans',sans-serif;
-  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:24px 24px}
-.copy{position:absolute;left:72px;top:64px;bottom:60px;width:520px;display:flex;flex-direction:column}
-.mark{display:flex;align-items:center;gap:14px}
-.mark svg{width:46px;height:46px}
-.mark b{font:italic 400 40px/1 'Instrument Serif',serif;letter-spacing:-.01em}
-h1{margin:auto 0 0;font:400 84px/.94 'Instrument Serif',serif;letter-spacing:-.025em}
-h1 em{display:block;color:#ffcf4a}
-p{margin:26px 0 0;font:400 22px/1.4 'Instrument Sans',sans-serif;color:#d6e3f7;max-width:25em}
-.url{margin-top:30px;font:500 17px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#a9c3ea}
-.sheet{position:absolute;left:640px;top:96px;width:720px;filter:drop-shadow(0 34px 50px rgba(5,15,35,.55))}
-.sheet .bp-svg{border-radius:8px}
+body{position:relative;background:#fff;color:var(--ink);font-family:'Familjen Grotesk',sans-serif}
+.mach{position:absolute;left:0;bottom:0;width:1200px;height:192px}
+.copy{position:absolute;left:56px;top:50px;width:560px}
+.mark{display:flex;align-items:center;gap:12px;font:36px/1 var(--pen);-webkit-text-stroke:.7px;letter-spacing:-.03em}
+.mark svg{width:38px;height:38px}
+h1{margin:42px 0 0;font:400 73px/1.02 var(--pen);letter-spacing:-.045em;-webkit-text-stroke:1.2px;white-space:nowrap}
+h1 span{display:block}
+p{margin:20px 0 0;font-size:25px;line-height:1.35;color:#142a86;max-width:20em}
+.sheet{position:absolute;left:660px;top:38px;width:640px}
+.sheet .bp-svg{border-radius:0!important}
+${MACHINE_CSS}
 </style>
+${HATCH}
+${drawMachine(BP, 'floor')}
 <div class="copy">
-  <div class="mark"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7.5" fill="#fff"/><path d="M15.9 5.6 L10.6 26" fill="none" stroke="#1d4b8a" stroke-width="2.8" stroke-linecap="round"/><circle cx="18.6" cy="19.6" r="5.55" fill="none" stroke="#1d4b8a" stroke-width="2.8"/><circle cx="18.6" cy="19.6" r="1.9" fill="#ffcf4a"/></svg><b>/blueprint</b></div>
-  <h1>Ask how it works.<em>Get the drawing.</em></h1>
-  <p>A Claude Code skill that draws animated explainers like patent sheets, one part at a time.</p>
-  <div class="url">BLUEPRINT.INTINCRAB.COM</div>
+  <div class="mark"><svg viewBox="0 0 32 32" fill="none" stroke="#1f3fbf" stroke-width="3" stroke-linecap="round"><path d="M14.4 3 L8 28"/><circle cx="18.6" cy="20.4" r="7.2"/><circle cx="18.6" cy="20.4" r="2.6" fill="#d92c23" stroke="none"/></svg>blueprint</div>
+  <h1><span>Ask how it works.</span><span>Get the drawing.</span></h1>
+  <p>A Claude Code skill that answers with an animated patent sheet.</p>
 </div>
 <div class="sheet" id="sheet"></div>
 <script src="${pathToFileURL(join(root, 'runtime/blueprint.js'))}"></script>
 <script>${sceneScript(readScenes(join(root, 'examples/small/cache.js')))}</script>
 <script>
+(${runMachines})(true);
 window.ready = document.fonts.ready
-  .then(() => Promise.all(['italic 400 40px "Instrument Serif"', '400 84px "Instrument Serif"', '400 22px "Instrument Sans"', '500 17px "IBM Plex Mono"', '500 12px "IBM Plex Mono"'].map(f => document.fonts.load(f))))
+  .then(() => Promise.all(['400 73px "Nixie One"', '400 25px "Familjen Grotesk"', '500 12px "IBM Plex Mono"'].map(f => document.fonts.load(f))))
   .then(() => { const c = BLUEPRINT.mount(document.getElementById('sheet'), BLUEPRINT.scenes.cache, { play: 'still', controls: false, font: false }); c.seek(c.timeline.total); return true; });
 </script>`;
 
