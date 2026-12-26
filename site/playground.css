@@ -1,0 +1,39 @@
+/* The playground on top of site.css: same pen, same nav, a workbench instead of the hero. */
+.bar{position:static;margin:0;border-color:var(--ink)}
+.nav{justify-content:space-between}
+.play-h{padding:clamp(36px,4.4vw,64px) 0 28px}
+.play-h h1{font-size:clamp(42px,5vw,72px)}
+.play-h p{margin-top:12px;font-size:18px}
+.play{max-width:1392px}
+.toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding-bottom:22px}
+.choice{width:340px;margin-right:6px}
+.choice label{display:block;margin-bottom:6px;color:var(--ink)}
+.choice select,.toolbar button{min-height:46px;padding:0 16px;border:1.5px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:500 16px/1.1 var(--sans)}
+.choice select{width:100%;padding-right:42px;cursor:pointer;appearance:none;-webkit-appearance:none;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%231f3fbf' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center/16px}
+.toolbar button:hover{background:var(--tint)}
+.toolbar .primary{margin-left:auto;background:var(--ink);color:#fff;font-weight:600}
+.toolbar .primary:hover{background:var(--deep)}
+.toolbar button:disabled{opacity:.5;cursor:not-allowed}
+.workspace{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.panel{min-width:0;padding:0;border:1.5px solid var(--ink);background:var(--paper)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:10px 16px;border-bottom:1.5px solid var(--ink)}
+.panel-head h2{font:600 17px/1.3 var(--sans);letter-spacing:0;-webkit-text-stroke:0;color:var(--deep);overflow-wrap:anywhere}
+.panel-head span{color:var(--ink);white-space:nowrap}
+textarea{display:block;width:100%;height:520px;resize:vertical;border:0;border-radius:0;padding:16px;background:var(--paper);color:var(--deep);font:14px/1.7 var(--mono);tab-size:2;caret-color:var(--red)}
+textarea:focus{outline:2px solid var(--red);outline-offset:-2px}
+.hint{padding:12px 16px;border-top:1.5px solid var(--ink);font-size:16px}
+.hint code{font-size:14px;color:var(--ink)}
+#preview{padding:10px;min-height:270px}
+#sources{padding:0 16px 14px;font-size:15px;overflow-wrap:anywhere}
+#sources:empty{display:none}
+#status{padding:12px 16px;border-top:1.5px solid var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;color:var(--ink)}
+#status[data-state=error]{background:var(--red);color:#fff;border-color:var(--red)}
+#status[data-state=warning]{color:#b3231b}
+.footnote{margin-top:24px;max-width:70ch;font-size:16px}
+@media (max-width:760px){
+  .links a:first-child,.links a[href$="#install"]{display:none}
+  .links{gap:0}.links a+a{border:0}
+  .choice{width:100%;margin:0}.workspace{grid-template-columns:minmax(0,1fr)}textarea{height:340px}
+}
+@media (max-width:520px){.toolbar button{flex:1 1 40%}.toolbar .primary{flex-basis:100%}}
+@media (max-width:420px){.toolbar button{padding:0 11px}.mark span{display:none}}
