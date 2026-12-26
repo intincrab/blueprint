@@ -254,6 +254,9 @@ document.addEventListener('click',function(e){if(!menuNav.contains(e.target))set
 menuNav.addEventListener('focusout',function(e){if(!menuNav.contains(e.relatedTarget))setMenu(false);});
 mobileNav.addEventListener('change',function(){var moveFocus=mobileNav.matches&&menuLinks.contains(document.activeElement);setMenu(false,moveFocus);});
 
+var moved=-1e9;
+window.addEventListener('scroll',function(){moved=performance.now();},{passive:true});
+
 /* sticky bar, current section */
 new IntersectionObserver(function(es){$('bar').classList.toggle('past',!es[0].isIntersecting);},{rootMargin:'-60px 0px 0px 0px'}).observe(document.querySelector('.get'));
 var tick=0;
@@ -324,10 +327,12 @@ function draw(t){var id=t.getAttribute('data-id');tio.unobserve(t);if(!tctl[id])
 var tio=new IntersectionObserver(function(es){var due=es.filter(function(e){return e.isIntersecting;}).map(function(e){return e.target;});
   queue=due.concat(queue.filter(function(t){return due.indexOf(t)<0;}));},{rootMargin:'500px'});
 setTimeout(function next(){var t=queue.shift();if(!t)return;draw(t);idle(next,{timeout:60});},400);
-cards.forEach(function(t){tio.observe(t);if(reduce)return;var id=t.getAttribute('data-id');
-  var on=function(){var c=tctl[id];if(!c)return;c.mode='loop';c.seek(0.7);c.play();};
-  var off=function(){var c=tctl[id];if(!c)return;c.pause();c.mode='still';c.seek(c.timeline.total);};
-  t.addEventListener('mouseenter',on);t.addEventListener('mouseleave',off);t.addEventListener('focus',on);t.addEventListener('blur',off);
+cards.forEach(function(t){tio.observe(t);if(reduce)return;var id=t.getAttribute('data-id'),wait=0,playing=false;
+  var on=function(){var c=tctl[id];if(!c)return;playing=true;c.mode='loop';c.seek(0.7);c.play();};
+  var off=function(){clearTimeout(wait);var c=tctl[id];if(!c||!playing)return;playing=false;c.pause();c.mode='still';c.seek(c.timeline.total);};
+  /* a card passing under the pointer while the page scrolls stays still */
+  var rest=function(){clearTimeout(wait);wait=setTimeout(function(){if(performance.now()-moved<110)rest();else on();},70);};
+  t.addEventListener('mouseenter',rest);t.addEventListener('mouseleave',off);t.addEventListener('focus',on);t.addEventListener('blur',off);
 });
 var segs=document.querySelectorAll('[data-f]');
 var fGroup='all',find=$('find');

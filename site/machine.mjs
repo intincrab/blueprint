@@ -94,7 +94,7 @@ export function drawMachine(BP, name, cls = '') {
 export function runMachines(still) {
   // What a part does while it is touched: [state key, value it moves to]. Turning parts just turn faster.
   var WORK = { gauge: ['value', 1], tank: ['level', 1], valve: ['open', 0], stack: ['count', 6], queue: ['count', 5], lock: ['open', 1] };
-  var live = [], seen = new Set(), last = 0, boost = 0, busy = null, shown = null, wait = 0, tour = 0;
+  var live = [], seen = new Set(), last = 0, boost = 0, busy = null, shown = null, wait = 0, tour = 0, moved = -1e9;
   var group = function (g) { var d = g.getAttribute('data-part'), w = d && JSON.parse(d)[3].with; return w || (g.querySelector('[data-belt]') ? 'belt' : g); };
   document.querySelectorAll('.mach').forEach(function (svg) {
     svg.querySelectorAll('[data-part]').forEach(function (g) {
@@ -179,11 +179,14 @@ export function runMachines(still) {
   document.addEventListener('pointerover', function (e) {
     if (e.pointerType === 'touch') return;
     var g = part(e); if (g) stop(); if (tour || (g && shown && shown.g === g)) return;
-    clearTimeout(wait); wait = setTimeout(function () { if (g) measure(g, true); else clear(); }, g ? 70 : 160);
+    // Parts passing under the pointer while the page scrolls are left alone.
+    clearTimeout(wait); wait = setTimeout(function rest() {
+      if (!g) clear(); else if (performance.now() - moved < 110) wait = setTimeout(rest, 70); else measure(g, true);
+    }, g ? 70 : 160);
   });
   document.addEventListener('click', function (e) { var g = part(e); if (g) { stop(); measure(g, true); } else if (!tour) clear(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { stop(); clear(); } });
-  addEventListener('scroll', function () { if (shown && !shown.svg.matches(':hover')) { stop(); clear(); } }, { passive: true });
+  addEventListener('scroll', function () { moved = performance.now(); if (shown && !shown.svg.matches(':hover')) { stop(); clear(); } }, { passive: true });
   addEventListener('resize', function () { stop(); clear(); });
 
   setTimeout(function () { document.querySelectorAll('.mach.wait').forEach(function (s) { s.classList.remove('wait'); }); }, 120);
