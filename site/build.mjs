@@ -318,8 +318,12 @@ showHero('cache');
 
 /* examples */
 var cards=[].slice.call(document.querySelectorAll('.card')),tctl={};
-var tio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target,id=t.getAttribute('data-id');
-  if(!tctl[id])tctl[id]=BLUEPRINT.mount(t.querySelector('.thumb'),BLUEPRINT.scenes[id],{play:'still',controls:false});tio.unobserve(t);});},{rootMargin:'500px'});
+/* One sheet at a time, in spare moments, so they are ready before the reader gets there; a sheet coming near goes first. */
+var queue=cards.slice(),idle=window.requestIdleCallback||function(f){return setTimeout(f,30);};
+function draw(t){var id=t.getAttribute('data-id');tio.unobserve(t);if(!tctl[id])tctl[id]=BLUEPRINT.mount(t.querySelector('.thumb'),BLUEPRINT.scenes[id],{play:'still',controls:false});}
+var tio=new IntersectionObserver(function(es){var due=es.filter(function(e){return e.isIntersecting;}).map(function(e){return e.target;});
+  queue=due.concat(queue.filter(function(t){return due.indexOf(t)<0;}));},{rootMargin:'500px'});
+setTimeout(function next(){var t=queue.shift();if(!t)return;draw(t);idle(next,{timeout:60});},400);
 cards.forEach(function(t){tio.observe(t);if(reduce)return;var id=t.getAttribute('data-id');
   var on=function(){var c=tctl[id];if(!c)return;c.mode='loop';c.seek(0.7);c.play();};
   var off=function(){var c=tctl[id];if(!c)return;c.pause();c.mode='still';c.seek(c.timeline.total);};
